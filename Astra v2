@@ -319,7 +319,7 @@ if c.cb then for _,b in ipairs(bC)do if b and b.Parent and iae(b)and not isl(b,n
 end
 local function uch()
 if not c.cp and not c.cb then
-if next(chC.i)~=nil then for ch,_ in pairs(chC.i)do dch(ch)end end
+if next(chC.i)~=nil then local ks={}for ch,_ in pairs(chC.i)do table.insert(ks,ch)end for _,ch in ipairs(ks)do dch(ch)end end
 return
 end
 if c.cp then
@@ -331,12 +331,14 @@ if not hum or hum.Health<=0 or(c.tc and ist(p))or isl(ch,p)then dch(ch)else cuC(
 end
 end
 else
-for ch,_ in pairs(chC.i)do if P:GetPlayerFromCharacter(ch)then dch(ch)end end
+local ks={}for ch,_ in pairs(chC.i)do if P:GetPlayerFromCharacter(ch)then table.insert(ks,ch)end end
+for _,ch in ipairs(ks)do dch(ch)end
 end
 if c.cb then
 for _,b in ipairs(bC)do if b and b.Parent and iae(b)and not isl(b,nil)then cuC(b,chC.bc)end end
 else
-for ch,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(ch)then dch(ch)end end
+local ks={}for ch,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(ch)then table.insert(ks,ch)end end
+for _,ch in ipairs(ks)do dch(ch)end
 end
 end
 local OK={metal=true,sulfur=true,stone=true}
@@ -432,6 +434,7 @@ for k in pairs(oD)do table.insert(ks,k)end
 for _,k in ipairs(ks)do dob(k)end
 oC={}
 oN=0
+oD={}
 end
 local function so()
 local f={}
@@ -561,6 +564,7 @@ local function ccb()
 local ks={}
 for k in pairs(cD)do table.insert(ks,k)end
 for _,k in ipairs(ks)do dcb(k)end
+cD={}
 end
 local function dcc(m)
 local hl=ccD[m]
@@ -647,7 +651,9 @@ for m in pairs(cD)do if not s[m]or not m.Parent then dcb(m)end end
 for _,m in ipairs(f)do if not cD[m]then ecb(m)end end
 for m in pairs(ccD)do if not s[m]or not m.Parent then dcc(m)end end
 if c.cc then for _,m in ipairs(f)do coc(m)end end
-for m in pairs(csC.t)do if not s[m]or not m.Parent then rc(m)csC.t[m]=nil end end
+local ks={}
+for m in pairs(csC.t)do if not s[m]or not m.Parent then table.insert(ks,m)end end
+for _,m in ipairs(ks)do rc(m)csC.t[m]=nil end
 for _,m in ipairs(f)do csC.t[m]=true if csC.m~="OFF"then acs(m,csC.m)end end
 end
 local ep={}
@@ -675,7 +681,7 @@ local function db(t,k)local e=t[k]if not e then return end pcall(function()e.c:D
 local function ctT(t)local ks={}for k in pairs(t)do table.insert(ks,k)end for _,k in ipairs(ks)do db(t,k)end end
 local function epb(p)if p==LP or ep[p]then return end ep[p]=nbe()end
 local function ebb(b)if be[b]then return end be[b]=nbe()end
-local function dobx(e,label,dist,tp,bp,sx,sy,vs)
+local function dobx(e,label,dist,tp,bp,sx,sy)
 if not tp or not bp then hb(e)return nil end
 local mw=(tp+bp)*0.5
 local cs2,on=cam:WorldToViewportPoint(mw)
@@ -722,7 +728,7 @@ local ds=tp and(cp-tp).Magnitude or math.huge
 if ds>el then hb(e)
 else
 local tp2,bp=gbw(ch)
-if tp2 and bp then dobx(e,p.Name,ds,tp2,bp,sx,sy,vs)else hb(e)end
+if tp2 and bp then dobx(e,p.Name,ds,tp2,bp,sx,sy)else hb(e)end
 end
 end
 end
@@ -739,7 +745,7 @@ local ds=tp and(cp-tp).Magnitude or math.huge
 if ds>el then hb(e)
 else
 local tp2,bp=gbw(b)
-if tp2 and bp then dobx(e,b.Name or"Bot",ds,tp2,bp,sx,sy,vs)else hb(e)end
+if tp2 and bp then dobx(e,b.Name or"Bot",ds,tp2,bp,sx,sy)else hb(e)end
 end
 end
 end
@@ -882,13 +888,15 @@ end
 end
 local function ucc()
 if not c.cc then
-for m,_ in pairs(ccD)do dcc(m)end
+local ks={}for m,_ in pairs(ccD)do table.insert(ks,m)end
+for _,m in ipairs(ks)do dcc(m)end
 return
 end
 local hue=(tick()*0.2)%1
 local col=Color3.fromHSV(hue,1,1)
 for m,hl in pairs(ccD)do if hl and hl.Parent then pcall(function()hl.OutlineColor=col end)end end
-for m,_ in pairs(ccD)do if not m.Parent then dcc(m)end end
+local ks={}for m,_ in pairs(ccD)do if not m.Parent then table.insert(ks,m)end end
+for _,m in ipairs(ks)do dcc(m)end
 end
 local lc=nil
 local la=0
@@ -1123,7 +1131,7 @@ tBtn.Font=Enum.Font.SourceSansBold
 tBtn.AutoButtonColor=false
 tBtn.Parent=tb
 local tc=Instance.new("UICorner")tc.CornerRadius=UDim.new(0,4)tc.Parent=tBtn
-bL=Instance.new("TextLabel")
+local bL=Instance.new("TextLabel")
 bL.Size=UDim2.new(1,-16,0,14)
 bL.Position=UDim2.new(0,8,0,38)
 bL.BackgroundTransparency=1
@@ -1208,13 +1216,15 @@ mT("ESP",1)
 mT("Combat",2)
 mT("Misc",3)
 mT("Crate",4)
+local spC={e=false,v=8.0}
+local jpC={e=false,b=15}
 mt(scESP,"ESP Players",true,function(v)
 c.ep=v
-if not v then ctT(ep)else for _,p in ipairs(P:GetPlayers())do if p~=LP then epb(p)end end end
+if not v then ctT(ep)ep={}else for _,p in ipairs(P:GetPlayers())do if p~=LP then epb(p)end end end
 end)
 mt(scESP,"ESP Bots",false,function(v)
 c.eb=v
-if not v then ctT(be)else task.spawn(sb)end
+if not v then ctT(be)be={}else task.spawn(sb)end
 end)
 mt(scESP,"Show Dist",true,function(v)c.sd=v end)
 ms(scESP,"Box Size",20,200,c.bs,5,function(v)c.bs=v end)
@@ -1281,7 +1291,13 @@ else local ch=LP.Character local h=ch and ch:FindFirstChildOfClass("Humanoid")if
 end)
 ms(scM,"Jump Boost (+)",5,20,15,5,function(v)jpC.b=v end)
 mt(scCr,"Crate ESP",false,function(v)c.ce=v if not v then ccb()else task.spawn(scr)end end)
-mt(scCr,"Crate Chams",false,function(v)c.cc=v if not v then for m,_ in pairs(ccD)do dcc(m)end else task.spawn(scr)end end)
+mt(scCr,"Crate Chams",false,function(v)
+c.cc=v
+if not v then
+local ks={}for m,_ in pairs(ccD)do table.insert(ks,m)end
+for _,m in ipairs(ks)do dcc(m)end
+else task.spawn(scr)end
+end)
 mmt(scCr,"Crate Skin",csC.m,{"OFF","Rainbow"},function(v)csC.m=v if v=="OFF"then rac()else task.spawn(scr)end end)
 sT(1)
 local uBtn=Instance.new("TextButton")
@@ -1337,18 +1353,20 @@ local ch=LP.Character
 local h=ch and ch:FindFirstChildOfClass("Humanoid")
 if h then h.WalkSpeed=16 h.JumpPower=50 end
 end)
-for ch,_ in pairs(chC.i)do dch(ch)end
+local ks={}for ch,_ in pairs(chC.i)do table.insert(ks,ch)end
+for _,ch in ipairs(ks)do dch(ch)end
 pcall(cob)
 pcall(ccb)
 pcall(rac)
 pcall(function()R:UnbindFromRenderStep(RN)end)
-pcall(function()R:UnbindFromRenderStep(FBN)end)
 if cA then cA:Disconnect()end
 if cR then cR:Disconnect()end
 if cC then cC:Disconnect()end
 if cW then cW:Disconnect()end
 ctT(ep)
+ep={}
 ctT(be)
+be={}
 if g then pcall(function()g:Destroy()end)end
 end
 uBtn.MouseButton1Click:Connect(ul)
@@ -1395,7 +1413,7 @@ end)
 task.spawn(sb)
 task.spawn(function()
 while run do
-if c.abt or c.eb then pcall(sb)else bC={}bN=0 ctT(be)if not c.cb then for ch,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(ch)then dch(ch)end end end end
+if c.abt or c.eb then pcall(sb)else bC={}bN=0 ctT(be)be={}if not c.cb then local ks={}for ch,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(ch)then table.insert(ks,ch)end end for _,ch in ipairs(ks)do dch(ch)end end end
 if c.oe or c.om or c.os or c.ost then pcall(so)else cob()end
 if c.ce or c.cc or csC.m~="OFF"then pcall(scr)else ccb()end
 task.wait(2.0)
