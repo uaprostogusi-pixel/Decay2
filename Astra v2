@@ -1,0 +1,1421 @@
+local P=game:GetService("Players")
+local R=game:GetService("RunService")
+local U=game:GetService("UserInputService")
+local W=game:GetService("Workspace")
+local CG=game:GetService("CoreGui")
+local CS=game:GetService("CollectionService")
+local TS=game:GetService("TeleportService")
+local L=game:GetService("Lighting")
+local LP=P.LocalPlayer
+local cam=W.CurrentCamera
+local C3=Color3.fromRGB
+local V3=Vector3.new
+local c={ep=true,eb=false,ab=true,ap=true,abt=false,fov=160,md=1000,tc=true,wc=true,sd=true,fc=true,bs=60,ed=1000,pt="Head",cp=false,cb=false,oe=false,om=false,os=false,ost=false,ce=false,cc=false,cs="OFF"}
+local AY=-0.45
+local BS=60
+local uiP=CG
+pcall(function()if type(gethui)=="function"then local h=gethui()if h then uiP=h end end end)
+local function rn(p)return p.."_"..tostring(math.random(100000000,999999999)).."_"..tostring(math.random(1000,9999))end
+local g=Instance.new("ScreenGui")
+g.Name=rn("S")
+g.ResetOnSpawn=false
+g.IgnoreGuiInset=true
+g.Enabled=true
+g.DisplayOrder=math.random(1,1000000)
+g.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+pcall(function()if Enum.ScreenInsets and Enum.ScreenInsets.None then g.ScreenInsets=Enum.ScreenInsets.None end end)
+g.Parent=uiP
+pcall(function()if syn and syn.protect_gui then syn.protect_gui(g)end if protect_gui then protect_gui(g)end end)
+local bc={e=false}
+local FBN=rn("FB")
+local BT={ClockTime=12,Brightness=3,Ambient=C3(255,255,255),OutdoorAmbient=C3(255,255,255),GlobalShadows=false,FogStart=0,FogEnd=1e9,EnvironmentDiffuseScale=1,EnvironmentSpecularScale=1}
+local bconn={}
+local function ab()
+pcall(function()
+if L.ClockTime~=BT.ClockTime then L.ClockTime=BT.ClockTime end
+if L.Brightness~=BT.Brightness then L.Brightness=BT.Brightness end
+if L.Ambient~=BT.Ambient then L.Ambient=BT.Ambient end
+if L.OutdoorAmbient~=BT.OutdoorAmbient then L.OutdoorAmbient=BT.OutdoorAmbient end
+if L.GlobalShadows~=BT.GlobalShadows then L.GlobalShadows=BT.GlobalShadows end
+if L.FogStart~=BT.FogStart then L.FogStart=BT.FogStart end
+if L.FogEnd~=BT.FogEnd then L.FogEnd=BT.FogEnd end
+if L.EnvironmentDiffuseScale~=BT.EnvironmentDiffuseScale then L.EnvironmentDiffuseScale=BT.EnvironmentDiffuseScale end
+if L.EnvironmentSpecularScale~=BT.EnvironmentSpecularScale then L.EnvironmentSpecularScale=BT.EnvironmentSpecularScale end
+end)
+for _,o in ipairs(L:GetChildren())do if o:IsA("Atmosphere")then pcall(function()if o.Density~=0 then o.Density=0 end if o.Haze~=0 then o.Haze=0 end if o.Glare~=0 then o.Glare=0 end end)end end
+end
+local function bbs()
+for pr in pairs(BT)do local ok,co=pcall(function()return L:GetPropertyChangedSignal(pr):Connect(function()if bc.e then pcall(ab)end end)end)if ok and co then table.insert(bconn,co)end end
+end
+bbs()
+local function ubs()
+for _,co in ipairs(bconn)do pcall(function()co:Disconnect()end)end
+bconn={}
+end
+task.spawn(function()while true do if bc.e then pcall(ab)task.wait(0.2)else task.wait(0.3)end end end)
+local ff=Instance.new("Frame")
+ff.AnchorPoint=Vector2.new(0.5,0.5)
+ff.Position=UDim2.new(0.5,0,0.5,0)
+ff.BackgroundTransparency=1
+ff.BorderSizePixel=0
+ff.ZIndex=1
+ff.Parent=g
+local ffc=Instance.new("UICorner")
+ffc.CornerRadius=UDim.new(0.5,0)
+ffc.Parent=ff
+local ffs=Instance.new("UIStroke")
+ffs.Color=C3(230,230,230)
+ffs.Thickness=1.4
+ffs.Transparency=0.35
+ffs.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ffs.Parent=ff
+local FCD=C3(230,230,230)
+local FCP=C3(255,60,60)
+local FCB=C3(168,85,247)
+local function ufv()
+ff.Visible=c.fc and c.ab
+if not cam then return end
+local vs=cam.ViewportSize
+if vs.X<=0 or vs.Y<=0 then return end
+local gs=g.AbsoluteSize
+if gs.X<=0 or gs.Y<=0 then return end
+local sx=gs.X/vs.X
+local sy=gs.Y/vs.Y
+local r=c.fov*sx
+ff.Size=UDim2.new(0,r*2,0,r*2*(sy/sx))
+ff.Position=UDim2.new(0.5,0,0.5,0)
+local col=FCD
+if lc then if P:GetPlayerFromCharacter(lc)then col=FCP else col=FCB end end
+if ffs.Color~=col then ffs.Color=col end
+end
+local function ist(p)
+if not p or p==LP then return false end
+local o1,t1=pcall(function()return p.Team end)
+local o2,t2=pcall(function()return LP.Team end)
+return o1 and o2 and t1~=nil and t2~=nil and t1==t2
+end
+local function gh(ch)
+if not ch then return nil end
+local h=ch:FindFirstChildOfClass("Humanoid")
+if h then return h end
+local ok,h2=pcall(function()return ch:FindFirstChildWhichIsA("Humanoid",true)end)
+return ok and h2 or nil
+end
+local function gh2(ch)
+if not ch then return nil end
+local h=ch:FindFirstChild("Head")
+if h and h:IsA("BasePart")then return h end
+local ok,h2=pcall(function()return ch:FindFirstChild("Head",true)end)
+if ok and h2 and h2:IsA("BasePart")then return h2 end
+return nil
+end
+local function gr(ch)
+if not ch then return nil end
+for _,n in ipairs({"HumanoidRootPart","UpperTorso","LowerTorso","Torso","Body"})do local p=ch:FindFirstChild(n)if p and p:IsA("BasePart")then return p end end
+if ch.PrimaryPart and ch.PrimaryPart:IsA("BasePart")then return ch.PrimaryPart end
+return nil
+end
+local function gep(ch)
+if not ch then return nil end
+local h=gh2(ch)
+if h then return h.Position end
+local r=gr(ch)
+if r then return r.Position+V3(0,1.2,0)end
+if ch.PrimaryPart then return ch.PrimaryPart.Position end
+return nil
+end
+local function gatp(ch)
+if not ch then return nil end
+if c.pt=="Body"then
+local r=gr(ch)
+if r then return r.Position+V3(0,0.8,0)end
+local h=gh2(ch)
+if h then return h.Position+V3(0,AY,0)end
+if ch.PrimaryPart then return ch.PrimaryPart.Position end
+return nil
+else
+local h=gh2(ch)
+if h then return h.Position+V3(0,AY,0)end
+local r=gr(ch)
+if r then return r.Position+V3(0,0.8,0)end
+if ch.PrimaryPart then return ch.PrimaryPart.Position end
+return nil
+end
+end
+local function geh(ch)
+local hum=gh(ch)
+if hum and hum.Health>0 then return hum.Health,hum.MaxHealth,hum end
+local ok,at=pcall(function()return ch:GetAttribute("Health")or ch:GetAttribute("HP")end)
+if ok and type(at)=="number"and at>0 then local ok2,ma=pcall(function()return ch:GetAttribute("MaxHealth")or ch:GetAttribute("MaxHP")end)return at,(type(ma)=="number"and ma or 100),hum end
+if hum then return hum.Health,hum.MaxHealth,hum end
+local hv=ch:FindFirstChild("Health")
+if hv and hv:IsA("ValueBase")and type(hv.Value)=="number"then return hv.Value,100,nil end
+return 1,1,nil
+end
+local function iae(ch)if not ch or not ch.Parent then return false end local hp=geh(ch)return hp>0 end
+local SN={"Sleeping","IsSleeping","Sleep","sleeping","isSleeping","InSleep"}
+local function csc(i)
+if not i then return false end
+for _,an in ipairs(SN)do local ok,v=pcall(function()return i:GetAttribute(an)end)if ok and v~=nil then if v==true or(type(v)=="number"and v>0)then return true end end end
+for _,cn in ipairs(SN)do local ch=i:FindFirstChild(cn,true)if ch then if ch:IsA("BoolValue")and ch.Value==true then return true end if(ch:IsA("NumberValue")or ch:IsA("IntValue"))and ch.Value>0 then return true end if ch:IsA("StringValue")and string.lower(ch.Value)~="false"and ch.Value~="0"and ch.Value~=""then return true end end end
+return false
+end
+local function isl(ch,p)
+if not ch then return false end
+if p and csc(p)then return true end
+if csc(ch)then return true end
+local hum=gh(ch)
+if hum then if csc(hum)then return true end if hum.Sit or hum.SeatPart~=nil then local s=hum.SeatPart if s then local sn=string.lower(s.Name)local pn=s.Parent and string.lower(s.Parent.Name)or""if string.find(sn,"bed")or string.find(sn,"sleep")or string.find(pn,"bed")or string.find(pn,"sleep")or csc(s)or csc(s.Parent)then return true end end end end
+local okT,hT=pcall(function()return CS:HasTag(ch,"Sleeping")or CS:HasTag(ch,"Sleep")or CS:HasTag(ch,"IsSleeping")end)
+if okT and hT then return true end
+if p then local ok2,h2=pcall(function()return CS:HasTag(p,"Sleeping")or CS:HasTag(p,"Sleep")or CS:HasTag(p,"IsSleeping")end)if ok2 and h2 then return true end end
+return false
+end
+local function gbw(ch)
+if not ch or not ch.Parent then return nil end
+local mi,ma=math.huge,-math.huge
+local tl=ch:FindFirstChildOfClass("Tool")
+local cnt=0
+for _,d in ipairs(ch:GetDescendants())do
+if d:IsA("BasePart")and d.Transparency<0.95 then
+if not(tl and d:IsDescendantOf(tl))then
+local y=d.Position.Y
+local hy=math.abs(d.CFrame.RightVector.Y)*(d.Size.X*0.5)+math.abs(d.CFrame.UpVector.Y)*(d.Size.Y*0.5)+math.abs(d.CFrame.LookVector.Y)*(d.Size.Z*0.5)
+mi=math.min(mi,y-hy)
+ma=math.max(ma,y+hy)
+cnt=cnt+1
+end
+end
+end
+local rf=gr(ch)or gh2(ch)or ch.PrimaryPart
+local cx=rf and rf.Position.X or 0
+local cz=rf and rf.Position.Z or 0
+if cnt>0 and ma-mi>0.4 and ma-mi<25 then return V3(cx,ma+0.15,cz),V3(cx,mi-0.15,cz)end
+local ok,cf,sz=pcall(function()return ch:GetBoundingBox()end)
+if ok and cf and sz and sz.Y>0.3 and sz.Y<30 then return cf.Position+V3(0,sz.Y*0.5,0),cf.Position-V3(0,sz.Y*0.5,0)end
+local h=gh2(ch)
+local r=gr(ch)
+if h and r then
+local tp=h.Position+V3(0,0.55,0)
+local bp=r.Position-V3(0,2.0,0)
+if tp.Y-bp.Y>0.5 then return tp,bp end
+end
+return nil
+end
+local rp=RaycastParams.new()
+rp.FilterType=Enum.RaycastFilterType.Exclude
+local function isv(ch,tp)
+if not c.wc or not cam then return true end
+local f={cam}
+if LP.Character then table.insert(f,LP.Character)end
+rp.FilterDescendantsInstances=f
+local o=cam.CFrame.Position
+local d=tp-o
+if d.Magnitude<1 then return true end
+local ok,res=pcall(function()return W:Raycast(o,d,rp)end)
+if not ok or not res then return true end
+return res.Instance:IsDescendantOf(ch)
+end
+local IC={Camera=true,Terrain=true,Debris=true,Effects=true,EffectsFolder=true,Sounds=true,Sound=true,Lighting=true,Teams=true}
+local bC={}
+local bN=0
+local bL=nil
+local BK={bot=true,bots=true,rig=true,rigs=true,npc=true,npcs=true,dummy=true,dummies=true,enemy=true,enemies=true,target=true,targets=true}
+local function nl(m)
+if not m or not m.Name then return false end
+local lo=string.lower(m.Name)
+if BK[lo]then return true end
+for t in string.gmatch(lo,"[%a]+")do if BK[t]then return true end end
+return false
+end
+local function ibm(m)
+if not m or m==LP.Character then return false end
+if P:GetPlayerFromCharacter(m)then return false end
+if isl(m,nil)then return false end
+local hum=gh(m)
+if hum then
+local hp=hum.Health
+local ah=m:GetAttribute("Health")or m:GetAttribute("HP")
+if(hp<=0)and not(type(ah)=="number"and ah>0)then return false end
+if gh2(m)or gr(m)or m.PrimaryPart then return true end
+end
+local h=gh2(m)
+local r=gr(m)
+if h and(r or m.PrimaryPart)then return geh(m)>0 end
+if nl(m)then
+local ok,cf,sz=pcall(function()return m:GetBoundingBox()end)
+if ok and cf and sz and sz.Magnitude>0.5 and sz.Magnitude<30 then return geh(m)>0 end
+end
+return false
+end
+local function sb()
+local f={}
+local s={}
+local cp=cam and cam.CFrame.Position or Vector3.zero
+local lm=(c.md or 1000)+250
+local function cm(m)
+if not m or s[m]then return end
+s[m]=true
+if not ibm(m)then return end
+local pos=gep(m)
+if not pos then return end
+if(pos-cp).Magnitude>lm then return end
+table.insert(f,m)
+end
+local function sc(ct,dp)
+if dp>4 or not ct then return end
+if ct.Name and IC[ct.Name]then return end
+local ok,ch=pcall(function()return ct:GetChildren()end)
+if not ok or not ch then return end
+for _,cl in ipairs(ch)do
+if cl:IsA("Folder")then sc(cl,dp+1)
+elseif cl:IsA("Model")then
+cm(cl)
+if not cl:FindFirstChildOfClass("Humanoid")and dp<3 then sc(cl,dp+1)end
+end
+end
+end
+pcall(sc,W,0)
+bC=f
+bN=#f
+end
+local chC={pc=C3(255,60,60),bc=C3(168,85,247),i={}}
+local function dch(ch)local hl=chC.i[ch]if hl then pcall(function()hl:Destroy()end)chC.i[ch]=nil end end
+local function cuC(ch,col)
+if not ch or not ch.Parent then return end
+local hl=chC.i[ch]
+if hl and hl.Parent then
+if hl.FillColor~=col then pcall(function()hl.FillColor=col hl.OutlineColor=col end)end
+return
+end
+local ok,nh=pcall(function()
+local h=Instance.new("Highlight")
+h.Name=rn("H")
+h.Adornee=ch
+h.FillColor=col
+h.FillTransparency=0.35
+h.OutlineColor=col
+h.OutlineTransparency=0
+h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+h.Parent=ch
+return h
+end)
+if ok and nh then chC.i[ch]=nh end
+end
+local function rchA()
+local tr={}
+for ch,hl in pairs(chC.i)do if not hl or not hl.Parent or not ch.Parent then table.insert(tr,ch)end end
+for _,ch in ipairs(tr)do dch(ch)end
+for _,p in ipairs(P:GetPlayers())do
+if p~=LP and p.Character then
+local ch=p.Character
+local hum=gh(ch)
+local sk=(not c.cp)or not hum or hum.Health<=0 or(c.tc and ist(p))or isl(ch,p)
+if sk then dch(ch)else cuC(ch,chC.pc)end
+end
+end
+for b,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(b)then if not c.cb or not b.Parent then dch(b)end end end
+if c.cb then for _,b in ipairs(bC)do if b and b.Parent and iae(b)and not isl(b,nil)then cuC(b,chC.bc)end end end
+end
+local function uch()
+if not c.cp and not c.cb then
+if next(chC.i)~=nil then for ch,_ in pairs(chC.i)do dch(ch)end end
+return
+end
+if c.cp then
+for _,p in ipairs(P:GetPlayers())do
+if p~=LP and p.Character then
+local ch=p.Character
+local hum=gh(ch)
+if not hum or hum.Health<=0 or(c.tc and ist(p))or isl(ch,p)then dch(ch)else cuC(ch,chC.pc)end
+end
+end
+else
+for ch,_ in pairs(chC.i)do if P:GetPlayerFromCharacter(ch)then dch(ch)end end
+end
+if c.cb then
+for _,b in ipairs(bC)do if b and b.Parent and iae(b)and not isl(b,nil)then cuC(b,chC.bc)end end
+else
+for ch,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(ch)then dch(ch)end end
+end
+end
+local OK={metal=true,sulfur=true,stone=true}
+local oC={}
+local oD={}
+local oN=0
+local function ota(m)
+local lo=string.lower(m.Name or"")
+if c.om and string.find(lo,"metal",1,true)then return true end
+if c.os and string.find(lo,"sulfur",1,true)then return true end
+if c.ost and string.find(lo,"stone",1,true)then return true end
+return false
+end
+local function iom(m)
+if not m or not m:IsA("Model")then return false end
+if m==LP.Character then return false end
+if P:GetPlayerFromCharacter(m)then return false end
+if gh(m)then return false end
+if ibm(m)then return false end
+local lo=string.lower(m.Name or"")
+if lo==""then return false end
+local mt=false
+for t in string.gmatch(lo,"[%a]+")do if OK[t]then mt=true break end end
+if not mt then return false end
+local hp=false
+if m.PrimaryPart and m.PrimaryPart:IsA("BasePart")then hp=true end
+if not hp then for _,d in ipairs(m:GetDescendants())do if d:IsA("BasePart")then hp=true break end end end
+return hp
+end
+local function gob(o)
+if not o or not o.Parent then return nil end
+local mi,ma=math.huge,-math.huge
+local cnt=0
+for _,d in ipairs(o:GetDescendants())do
+if d:IsA("BasePart")and d.Transparency<0.95 then
+local y=d.Position.Y
+local hy=math.abs(d.CFrame.RightVector.Y)*(d.Size.X*0.5)+math.abs(d.CFrame.UpVector.Y)*(d.Size.Y*0.5)+math.abs(d.CFrame.LookVector.Y)*(d.Size.Z*0.5)
+mi=math.min(mi,y-hy)
+ma=math.max(ma,y+hy)
+cnt=cnt+1
+end
+end
+local rf=o.PrimaryPart
+if not rf then for _,d in ipairs(o:GetDescendants())do if d:IsA("BasePart")then rf=d break end end end
+local cx=rf and rf.Position.X or 0
+local cz=rf and rf.Position.Z or 0
+if cnt>0 and ma-mi>0.4 and ma-mi<200 then return V3(cx,ma+0.15,cz),V3(cx,mi-0.15,cz)end
+local ok,cf,sz=pcall(function()return o:GetBoundingBox()end)
+if ok and cf and sz and sz.Y>0.3 and sz.Y<200 then return cf.Position+V3(0,sz.Y*0.5,0),cf.Position-V3(0,sz.Y*0.5,0)end
+return nil
+end
+local function nob()
+local e={}
+e.c=Instance.new("Frame")
+e.c.BackgroundTransparency=1
+e.c.BorderSizePixel=0
+e.c.ZIndex=2
+e.c.Parent=g
+local function mp()
+local f=Instance.new("Frame")
+f.BackgroundColor3=C3(255,165,0)
+f.BorderSizePixel=0
+f.ZIndex=3
+f.Parent=e.c
+return f
+end
+e.t=mp()e.b=mp()e.l=mp()e.r=mp()
+e.n=Instance.new("TextLabel")
+e.n.BackgroundTransparency=1
+e.n.TextColor3=C3(255,200,120)
+e.n.TextStrokeTransparency=0.2
+e.n.TextSize=12
+e.n.Font=Enum.Font.SourceSansBold
+e.n.ZIndex=4
+e.n.Visible=false
+e.n.Parent=e.c
+e.i=Instance.new("TextLabel")
+e.i.BackgroundTransparency=1
+e.i.TextColor3=C3(255,220,160)
+e.i.TextStrokeTransparency=0.2
+e.i.TextSize=11
+e.i.Font=Enum.Font.SourceSans
+e.i.ZIndex=4
+e.i.Visible=false
+e.i.Parent=e.c
+return e
+end
+local function eob(o)if oD[o]then return end oD[o]=nob()end
+local function dob(o)local e=oD[o]if not e then return end pcall(function()e.c:Destroy()end)oD[o]=nil end
+local function cob()
+local ks={}
+for k in pairs(oD)do table.insert(ks,k)end
+for _,k in ipairs(ks)do dob(k)end
+oC={}
+oN=0
+end
+local function so()
+local f={}
+local s={}
+local cp=cam and cam.CFrame.Position or Vector3.zero
+local lm=(c.ed or 1000)+250
+local function cm(m)
+if not m or s[m]then return end
+s[m]=true
+if not iom(m)then return end
+if not(ota(m)or c.oe)then return end
+local rf=m.PrimaryPart
+if not rf then for _,d in ipairs(m:GetDescendants())do if d:IsA("BasePart")then rf=d break end end end
+if not rf then return end
+if(rf.Position-cp).Magnitude>lm then return end
+table.insert(f,m)
+end
+local function sc(ct,dp)
+if dp>4 or not ct then return end
+if ct.Name and IC[ct.Name]then return end
+local ok,ch=pcall(function()return ct:GetChildren()end)
+if not ok or not ch then return end
+for _,cl in ipairs(ch)do
+if cl:IsA("Folder")then sc(cl,dp+1)
+elseif cl:IsA("Model")then
+cm(cl)
+if dp<3 then sc(cl,dp+1)end
+end
+end
+end
+pcall(sc,W,0)
+oC=f
+oN=#f
+local ac={}
+for _,o in ipairs(oC)do ac[o]=true if(c.oe or ota(o))and not oD[o]then eob(o)end end
+local tr={}
+for o in pairs(oD)do if not ac[o]or not o.Parent then table.insert(tr,o)end end
+for _,o in ipairs(tr)do dob(o)end
+end
+local CT={"wooden crate","base claim","small box"}
+local cD={}
+local ccD={}
+local csC={m="OFF",t={},o={},l={}}
+local cpT=0
+local function nmc(m)
+if not m or not m.Name then return false end
+local lo=string.lower(m.Name)
+for _,kw in ipairs(CT)do if lo==kw or string.find(lo,kw,1,true)then return true end end
+return false
+end
+local function icm(m)
+if not m then return false end
+if m==LP.Character then return false end
+if P:GetPlayerFromCharacter(m)then return false end
+if m:IsA("Model")then
+if gh(m)then return false end
+return nmc(m) and (m.PrimaryPart~=nil or m:FindFirstChildWhichIsA("BasePart",true)~=nil)
+elseif m:IsA("BasePart")then return nmc(m) end
+return false
+end
+local function ccp(m)
+local p={}
+if not m then return p end
+if m:IsA("BasePart")then table.insert(p,m) return p end
+for _,d in ipairs(m:GetDescendants())do if d:IsA("BasePart")then table.insert(p,d)end end
+return p
+end
+local function gcbw(m)
+if not m or not m.Parent then return nil end
+local mi,ma=math.huge,-math.huge
+local cnt=0
+for _,d in ipairs(ccp(m))do
+if d.Transparency<0.95 then
+local y=d.Position.Y
+local hy=math.abs(d.CFrame.RightVector.Y)*(d.Size.X*0.5)+math.abs(d.CFrame.UpVector.Y)*(d.Size.Y*0.5)+math.abs(d.CFrame.LookVector.Y)*(d.Size.Z*0.5)
+mi=math.min(mi,y-hy)
+ma=math.max(ma,y+hy)
+cnt=cnt+1
+end
+end
+if cnt==0 then return nil end
+local rf=m.PrimaryPart or ccp(m)[1]
+local cx=rf and rf.Position.X or 0
+local cz=rf and rf.Position.Z or 0
+if ma-mi>0.2 and ma-mi<100 then return V3(cx,ma+0.15,cz),V3(cx,mi-0.15,cz)end
+return nil
+end
+local function ncb()
+local e={}
+e.c=Instance.new("Frame")
+e.c.BackgroundTransparency=1
+e.c.BorderSizePixel=0
+e.c.ZIndex=2
+e.c.Parent=g
+local function mp()
+local f=Instance.new("Frame")
+f.BackgroundColor3=Color3.fromHSV(0,1,1)
+f.BorderSizePixel=0
+f.ZIndex=3
+f.Parent=e.c
+return f
+end
+e.t=mp()e.b=mp()e.l=mp()e.r=mp()
+e.n=Instance.new("TextLabel")
+e.n.BackgroundTransparency=1
+e.n.TextColor3=C3(255,255,255)
+e.n.TextStrokeTransparency=0.2
+e.n.TextSize=12
+e.n.Font=Enum.Font.SourceSansBold
+e.n.ZIndex=4
+e.n.Visible=false
+e.n.Parent=e.c
+e.i=Instance.new("TextLabel")
+e.i.BackgroundTransparency=1
+e.i.TextColor3=C3(255,255,255)
+e.i.TextStrokeTransparency=0.2
+e.i.TextSize=11
+e.i.Font=Enum.Font.SourceSans
+e.i.ZIndex=4
+e.i.Visible=false
+e.i.Parent=e.c
+return e
+end
+local function ecb(m)if cD[m]then return end cD[m]=ncb()end
+local function dcb(m)local e=cD[m]if not e then return end pcall(function()e.c:Destroy()end)cD[m]=nil end
+local function ccb()
+local ks={}
+for k in pairs(cD)do table.insert(ks,k)end
+for _,k in ipairs(ks)do dcb(k)end
+end
+local function dcc(m)
+local hl=ccD[m]
+if hl then pcall(function()hl:Destroy()end)ccD[m]=nil end
+end
+local function coc(m)
+if not m or not m.Parent then return end
+local hl=ccD[m]
+if hl and hl.Parent then return end
+local ok,nh=pcall(function()
+local h=Instance.new("Highlight")
+h.Name=rn("H")
+h.Adornee=m
+h.FillTransparency=1
+h.OutlineColor=Color3.fromHSV(0,1,1)
+h.OutlineTransparency=0
+h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+h.Parent=m
+return h
+end)
+if ok and nh then ccD[m]=nh end
+end
+local function rc(m)
+local o=csC.o[m]
+if o then for p,d in pairs(o)do if p and p.Parent then pcall(function()p.Color=d.Color p.Material=d.Material end)end end csC.o[m]=nil end
+local l=csC.l[m]
+if l then pcall(function()l:Destroy()end)csC.l[m]=nil end
+end
+local function acs(m,md)
+if not m or not m.Parent then return end
+if md=="OFF"then rc(m) return end
+local ps=ccp(m)
+if #ps==0 then return end
+if not csC.o[m]then csC.o[m]={}for _,p in ipairs(ps)do csC.o[m][p]={Color=p.Color,Material=p.Material}end end
+for _,p in ipairs(ps)do pcall(function()p.Material=Enum.Material.Neon end)end
+if not csC.l[m]or not csC.l[m].Parent then
+local h=ps[1]
+if h then
+local ok,pl=pcall(function()
+local l=Instance.new("PointLight")
+l.Name=rn("L")
+l.Color=Color3.fromHSV(0,1,1)
+l.Brightness=0.5
+l.Range=6
+l.Shadows=false
+l.Parent=h
+return l
+end)
+if ok and pl then csC.l[m]=pl end
+end
+end
+end
+local function rac()
+for m in pairs(csC.t)do rc(m)end
+csC.t={}
+end
+local function scr()
+local f={}
+local s={}
+local cp=cam and cam.CFrame.Position or Vector3.zero
+local lm=(c.ed or 1000)+250
+local function co(m)
+if not m or s[m]then return end
+s[m]=true
+if not icm(m)then return end
+local rf=m.PrimaryPart or(m:IsA("BasePart")and m)or m:FindFirstChildWhichIsA("BasePart",true)
+if not rf then return end
+if(rf.Position-cp).Magnitude>lm then return end
+table.insert(f,m)
+end
+local function sc(ct,dp)
+if dp>4 or not ct then return end
+if ct.Name and IC[ct.Name]then return end
+local ok,ch=pcall(function()return ct:GetChildren()end)
+if not ok or not ch then return end
+for _,cl in ipairs(ch)do
+if cl:IsA("Folder")then sc(cl,dp+1)
+elseif cl:IsA("Model")then co(cl)if dp<3 then sc(cl,dp+1)end
+elseif cl:IsA("BasePart")then co(cl)end
+end
+end
+pcall(sc,W,0)
+for m in pairs(cD)do if not s[m]or not m.Parent then dcb(m)end end
+for _,m in ipairs(f)do if not cD[m]then ecb(m)end end
+for m in pairs(ccD)do if not s[m]or not m.Parent then dcc(m)end end
+if c.cc then for _,m in ipairs(f)do coc(m)end end
+for m in pairs(csC.t)do if not s[m]or not m.Parent then rc(m)csC.t[m]=nil end end
+for _,m in ipairs(f)do csC.t[m]=true if csC.m~="OFF"then acs(m,csC.m)end end
+end
+local ep={}
+local be={}
+local function nbe()
+local e={}
+e.c=Instance.new("Frame")
+e.c.BackgroundTransparency=1
+e.c.BorderSizePixel=0
+e.c.ZIndex=2
+e.c.Parent=g
+local function mp()
+local f=Instance.new("Frame")
+f.BackgroundColor3=C3(235,235,235)
+f.BorderSizePixel=0
+f.ZIndex=3
+f.Parent=e.c
+return f
+end
+e.t=mp()e.b=mp()e.l=mp()e.r=mp()
+return e
+end
+local function hb(e)if e then e.c.Visible=false end end
+local function db(t,k)local e=t[k]if not e then return end pcall(function()e.c:Destroy()end)t[k]=nil end
+local function ctT(t)local ks={}for k in pairs(t)do table.insert(ks,k)end for _,k in ipairs(ks)do db(t,k)end end
+local function epb(p)if p==LP or ep[p]then return end ep[p]=nbe()end
+local function ebb(b)if be[b]then return end be[b]=nbe()end
+local function dobx(e,label,dist,tp,bp,sx,sy,vs)
+if not tp or not bp then hb(e)return nil end
+local mw=(tp+bp)*0.5
+local cs2,on=cam:WorldToViewportPoint(mw)
+if not on or cs2.Z<=0 then hb(e)return nil end
+local cx=cs2.X*sx
+local cy=cs2.Y*sy
+local h=c.bs or BS
+local w=c.bs or BS
+local bx=cx-w*0.5
+local by=cy-h*0.5
+e.c.Visible=true
+e.c.Position=UDim2.new(0,bx,0,by)
+e.c.Size=UDim2.new(0,w,0,h)
+local T=1
+e.t.Position=UDim2.new(0,0,0,0)
+e.t.Size=UDim2.new(1,0,0,T)
+e.b.Position=UDim2.new(0,0,1,-T)
+e.b.Size=UDim2.new(1,0,0,T)
+e.l.Position=UDim2.new(0,0,0,0)
+e.l.Size=UDim2.new(0,T,1,0)
+e.r.Position=UDim2.new(1,-T,0,0)
+e.r.Size=UDim2.new(0,T,1,0)
+return Vector2.new(cx,cy)
+end
+local function ue()
+if not cam then return end
+local vs=cam.ViewportSize
+if vs.X<=0 or vs.Y<=0 then return end
+local gs=g.AbsoluteSize
+if gs.X<=0 or gs.Y<=0 then return end
+local sx=gs.X/vs.X
+local sy=gs.Y/vs.Y
+local cp=cam.CFrame.Position
+local el=c.ed or c.md
+if c.ep then
+for _,p in ipairs(P:GetPlayers())do if p~=LP and not ep[p]then epb(p)end end
+for p,e in pairs(ep)do
+local ch=p.Character
+local hum=gh(ch)
+if not p.Parent or not ch or not hum or hum.Health<=0 or(c.tc and ist(p))or isl(ch,p)then hb(e)
+else
+local tp=gep(ch)
+local ds=tp and(cp-tp).Magnitude or math.huge
+if ds>el then hb(e)
+else
+local tp2,bp=gbw(ch)
+if tp2 and bp then dobx(e,p.Name,ds,tp2,bp,sx,sy,vs)else hb(e)end
+end
+end
+end
+else for _,e in pairs(ep)do hb(e)end end
+if c.eb then
+for b,e in pairs(be)do
+if not b.Parent or isl(b,nil)then hb(e)
+else
+local hp=geh(b)
+if hp<=0 then hb(e)
+else
+local tp=gep(b)
+local ds=tp and(cp-tp).Magnitude or math.huge
+if ds>el then hb(e)
+else
+local tp2,bp=gbw(b)
+if tp2 and bp then dobx(e,b.Name or"Bot",ds,tp2,bp,sx,sy,vs)else hb(e)end
+end
+end
+end
+end
+else for _,e in pairs(be)do hb(e)end end
+end
+local function uo()
+if not(c.oe or c.om or c.os or c.ost)or not cam then return end
+local vs=cam.ViewportSize
+if vs.X<=0 or vs.Y<=0 then return end
+local gs=g.AbsoluteSize
+if gs.X<=0 or gs.Y<=0 then return end
+local sx=gs.X/vs.X
+local sy=gs.Y/vs.Y
+local cp=cam.CFrame.Position
+local lm=c.ed or 1000
+for o,e in pairs(oD)do
+if not o.Parent then dob(o)
+elseif not(c.oe or ota(o))then hb(e)
+else
+local tp,bp=gob(o)
+if not tp or not bp then hb(e)
+else
+local mw=(tp+bp)*0.5
+local ds=(cp-mw).Magnitude
+if ds>lm then hb(e)
+else
+local cs2,on=cam:WorldToViewportPoint(mw)
+if not on or cs2.Z<=0 then hb(e)
+else
+local cx=cs2.X*sx
+local cy=cs2.Y*sy
+local h=c.bs or BS
+local w=c.bs or BS
+local bx=cx-w*0.5
+local by=cy-h*0.5
+e.c.Visible=true
+e.c.Position=UDim2.new(0,bx,0,by)
+e.c.Size=UDim2.new(0,w,0,h)
+local T=1
+e.t.Position=UDim2.new(0,0,0,0)
+e.t.Size=UDim2.new(1,0,0,T)
+e.b.Position=UDim2.new(0,0,1,-T)
+e.b.Size=UDim2.new(1,0,0,T)
+e.l.Position=UDim2.new(0,0,0,0)
+e.l.Size=UDim2.new(0,T,1,0)
+e.r.Position=UDim2.new(1,-T,0,0)
+e.r.Size=UDim2.new(0,T,1,0)
+if c.sd then
+e.i.Visible=true
+e.i.Text=tostring(math.floor(ds)).."m"
+e.i.Size=UDim2.new(0,50,0,14)
+e.i.Position=UDim2.new(0.5,-25,1,2)
+e.i.AnchorPoint=Vector2.new(0.5,0)
+e.i.TextXAlignment=Enum.TextXAlignment.Center
+else e.i.Visible=false end
+end
+end
+end
+end
+end
+end
+local function uc()
+if not c.ce or not cam then return end
+local vs=cam.ViewportSize
+if vs.X<=0 or vs.Y<=0 then return end
+local gs=g.AbsoluteSize
+if gs.X<=0 or gs.Y<=0 then return end
+local sx=gs.X/vs.X
+local sy=gs.Y/vs.Y
+local cp=cam.CFrame.Position
+local lm=c.ed or 1000
+for m,e in pairs(cD)do
+if not m.Parent then dcb(m)
+else
+local tp,bp=gcbw(m)
+if not tp or not bp then hb(e)
+else
+local mw=(tp+bp)*0.5
+local ds=(cp-mw).Magnitude
+if ds>lm then hb(e)
+else
+local cs2,on=cam:WorldToViewportPoint(mw)
+if not on or cs2.Z<=0 then hb(e)
+else
+local cx=cs2.X*sx
+local cy=cs2.Y*sy
+local h=c.bs or BS
+local w=c.bs or BS
+local bx=cx-w*0.5
+local by=cy-h*0.5
+e.c.Visible=true
+e.c.Position=UDim2.new(0,bx,0,by)
+e.c.Size=UDim2.new(0,w,0,h)
+local T=1
+e.t.Position=UDim2.new(0,0,0,0)
+e.t.Size=UDim2.new(1,0,0,T)
+e.b.Position=UDim2.new(0,0,1,-T)
+e.b.Size=UDim2.new(1,0,0,T)
+e.l.Position=UDim2.new(0,0,0,0)
+e.l.Size=UDim2.new(0,T,1,0)
+e.r.Position=UDim2.new(1,-T,0,0)
+e.r.Size=UDim2.new(0,T,1,0)
+local hue=(tick()*0.2)%1
+local col=Color3.fromHSV(hue,1,1)
+for _,p in ipairs({e.t,e.b,e.l,e.r})do p.BackgroundColor3=col end
+if c.sd then
+e.i.Visible=true
+e.i.Text=tostring(math.floor(ds)).."m"
+e.i.Size=UDim2.new(0,50,0,14)
+e.i.Position=UDim2.new(0.5,-25,1,2)
+e.i.AnchorPoint=Vector2.new(0.5,0)
+e.i.TextXAlignment=Enum.TextXAlignment.Center
+e.i.TextColor3=col
+else e.i.Visible=false end
+end
+end
+end
+end
+end
+local function ucp(dt)
+if csC.m=="OFF"then return end
+cpT=cpT+dt
+local hue=(cpT*0.15)%1
+local bcol=Color3.fromHSV(hue,1,1)
+for m,_ in pairs(csC.t)do
+if m and m.Parent then
+local ps=ccp(m)
+for _,p in ipairs(ps)do
+local n=string.lower(p.Name or"")
+local off=0
+if n=="green"then off=0.33 elseif n=="red"then off=0.66 end
+local col=Color3.fromHSV((hue+off)%1,1,1)
+pcall(function()p.Color=col end)
+end
+local l=csC.l[m]
+if l and l.Parent then pcall(function()l.Color=bcol end)end
+end
+end
+end
+local function ucc()
+if not c.cc then
+for m,_ in pairs(ccD)do dcc(m)end
+return
+end
+local hue=(tick()*0.2)%1
+local col=Color3.fromHSV(hue,1,1)
+for m,hl in pairs(ccD)do if hl and hl.Parent then pcall(function()hl.OutlineColor=col end)end end
+for m,_ in pairs(ccD)do if not m.Parent then dcc(m)end end
+end
+local lc=nil
+local la=0
+local function gacv()
+if not cam then return Vector2.new(0,0)end
+local vs=cam.ViewportSize
+return Vector2.new(vs.X*0.5,vs.Y*0.5)
+end
+local function at()
+if not cam then return nil end
+local cp=cam.CFrame.Position
+local cen=gacv()
+local best,bs=nil,math.huge
+local function t(ch,tp)
+local d=(cp-tp).Magnitude
+if d>c.md or d<1 then return end
+local sp,on=cam:WorldToViewportPoint(tp)
+if not on or sp.Z<=0 then return end
+local sd=(Vector2.new(sp.X,sp.Y)-cen).Magnitude
+if sd<=c.fov and sd<bs and isv(ch,tp)then best=ch bs=sd end
+end
+if c.ap then
+for _,p in ipairs(P:GetPlayers())do
+if p~=LP and p.Character then
+local ch=p.Character
+local hum=gh(ch)
+if hum and hum.Health>0 and not(c.tc and ist(p))and not isl(ch,p)then
+local tp=gatp(ch)
+if tp then t(ch,tp)end
+end
+end
+end
+end
+if c.abt then
+for _,b in ipairs(bC)do
+if b and b.Parent and iae(b)and not isl(b,nil)then
+local tp=gatp(b)
+if tp then t(b,tp)end
+end
+end
+end
+return best
+end
+local function ua(dt)
+if not c.ab or not cam then lc=nil return end
+if lc then
+local p=P:GetPlayerFromCharacter(lc)
+local ok=(p and c.ap)or((not p)and c.abt)
+local tp=ok and gatp(lc)or nil
+if not ok or not tp or not lc.Parent or not iae(lc)or isl(lc,p)then lc=nil
+else
+local cen=gacv()
+local sp,on=cam:WorldToViewportPoint(tp)
+if not on or sp.Z<=0 or(Vector2.new(sp.X,sp.Y)-cen).Magnitude>c.fov or not isv(lc,tp)then lc=nil end
+end
+end
+if not lc and tick()-la>=0.06 then la=tick()lc=at()end
+if not lc then return end
+local tp=gatp(lc)
+if not tp then lc=nil return end
+local cf=cam.CFrame
+local cp=cf.Position
+local d=tp-cp
+if d.Magnitude<2 then return end
+if d.Unit:Dot(cf.LookVector)>0.99995 then return end
+local tcf=CFrame.lookAt(cp,tp)
+cam.CFrame=cf:Lerp(tcf,1)
+end
+local function mt(p,t,df,cb)
+local f=Instance.new("Frame")
+f.Size=UDim2.new(1,0,0,24)
+f.BackgroundTransparency=1
+f.Parent=p
+local l=Instance.new("TextLabel")
+l.Size=UDim2.new(1,-70,1,0)
+l.BackgroundTransparency=1
+l.Text=t
+l.TextColor3=C3(245,245,245)
+l.TextSize=13
+l.Font=Enum.Font.SourceSansSemibold
+l.TextXAlignment=Enum.TextXAlignment.Left
+l.Parent=f
+local b=Instance.new("TextButton")
+b.Size=UDim2.new(0,58,0,20)
+b.Position=UDim2.new(1,-58,0.5,-10)
+b.BackgroundColor3=df and C3(80,180,90)or C3(65,45,45)
+b.Text=df and"ON"or"OFF"
+b.TextColor3=C3(255,255,255)
+b.TextSize=12
+b.Font=Enum.Font.SourceSansBold
+b.AutoButtonColor=false
+b.Parent=f
+local bc2=Instance.new("UICorner")bc2.CornerRadius=UDim.new(0,4)bc2.Parent=b
+local s=df
+b.MouseButton1Click:Connect(function()
+s=not s
+b.Text=s and"ON"or"OFF"
+b.BackgroundColor3=s and C3(80,180,90)or C3(65,45,45)
+if cb then cb(s)end
+end)
+end
+local function ms(p,t,mn2,mx,df,st,cb)
+local f=Instance.new("Frame")
+f.Size=UDim2.new(1,0,0,24)
+f.BackgroundTransparency=1
+f.Parent=p
+local l=Instance.new("TextLabel")
+l.Size=UDim2.new(1,-122,1,0)
+l.BackgroundTransparency=1
+l.Text=t
+l.TextColor3=C3(245,245,245)
+l.TextSize=13
+l.Font=Enum.Font.SourceSansSemibold
+l.TextXAlignment=Enum.TextXAlignment.Left
+l.Parent=f
+local v=Instance.new("TextLabel")
+v.Size=UDim2.new(0,58,0,20)
+v.Position=UDim2.new(1,-116,0.5,-10)
+v.BackgroundColor3=C3(42,48,66)
+v.BorderSizePixel=0
+v.TextColor3=C3(255,255,255)
+v.TextSize=12
+v.Font=Enum.Font.SourceSansBold
+v.TextXAlignment=Enum.TextXAlignment.Center
+v.Parent=f
+local vc=Instance.new("UICorner")vc.CornerRadius=UDim.new(0,4)vc.Parent=v
+local mi=Instance.new("TextButton")
+mi.Size=UDim2.new(0,26,0,20)
+mi.Position=UDim2.new(1,-56,0.5,-10)
+mi.BackgroundColor3=C3(60,65,85)
+mi.Text="-"
+mi.TextColor3=C3(255,255,255)
+mi.TextSize=14
+mi.Font=Enum.Font.SourceSansBold
+mi.AutoButtonColor=false
+mi.Parent=f
+local mc=Instance.new("UICorner")mc.CornerRadius=UDim.new(0,4)mc.Parent=mi
+local pl=Instance.new("TextButton")
+pl.Size=UDim2.new(0,26,0,20)
+pl.Position=UDim2.new(1,-27,0.5,-10)
+pl.BackgroundColor3=C3(60,65,85)
+pl.Text="+"
+pl.TextColor3=C3(255,255,255)
+pl.TextSize=14
+pl.Font=Enum.Font.SourceSansBold
+pl.AutoButtonColor=false
+pl.Parent=f
+local pc=Instance.new("UICorner")pc.CornerRadius=UDim.new(0,4)pc.Parent=pl
+local function fmt(x)if st<1 then return string.format("%.2f",x)end return tostring(math.floor(x+0.5))end
+local val=df
+v.Text=fmt(val)
+local function ap(x)
+val=math.clamp(x,mn2,mx)
+if st>=1 then val=math.floor(val+0.5)else val=math.floor(val*100+0.5)/100 end
+v.Text=fmt(val)
+if cb then cb(val)end
+end
+mi.MouseButton1Click:Connect(function()ap(val-st)end)
+pl.MouseButton1Click:Connect(function()ap(val+st)end)
+end
+local function mmt(p,t,df,o,cb)
+local f=Instance.new("Frame")
+f.Size=UDim2.new(1,0,0,24)
+f.BackgroundTransparency=1
+f.Parent=p
+local l=Instance.new("TextLabel")
+l.Size=UDim2.new(1,-70,1,0)
+l.BackgroundTransparency=1
+l.Text=t
+l.TextColor3=C3(245,245,245)
+l.TextSize=13
+l.Font=Enum.Font.SourceSansSemibold
+l.TextXAlignment=Enum.TextXAlignment.Left
+l.Parent=f
+local b=Instance.new("TextButton")
+b.Size=UDim2.new(0,58,0,20)
+b.Position=UDim2.new(1,-58,0.5,-10)
+b.BackgroundColor3=C3(80,105,155)
+b.Text=df
+b.TextColor3=C3(255,255,255)
+b.TextSize=12
+b.Font=Enum.Font.SourceSansBold
+b.AutoButtonColor=false
+b.Parent=f
+local bc2=Instance.new("UICorner")bc2.CornerRadius=UDim.new(0,4)bc2.Parent=b
+local ix=1
+for i,oo in ipairs(o)do if oo==df then ix=i break end end
+b.MouseButton1Click:Connect(function()
+ix=ix+1
+if ix>#o then ix=1 end
+b.Text=o[ix]
+if cb then cb(o[ix])end
+end)
+end
+local menu=Instance.new("Frame")
+menu.Name=rn("M")
+menu.Size=UDim2.new(0,520,0,360)
+menu.Position=UDim2.new(0.5,-260,0.5,-180)
+menu.BackgroundColor3=C3(22,22,28)
+menu.BackgroundTransparency=0
+menu.BorderSizePixel=0
+menu.Parent=g
+local cor=Instance.new("UICorner")cor.CornerRadius=UDim.new(0,8)cor.Parent=menu
+local str=Instance.new("UIStroke")str.Color=C3(110,110,140)str.Thickness=1.5 str.Transparency=0 str.Parent=menu
+local tb=Instance.new("Frame")
+tb.Name=rn("T")
+tb.Size=UDim2.new(1,-16,0,28)
+tb.Position=UDim2.new(0,8,0,8)
+tb.BackgroundColor3=C3(40,42,52)
+tb.BorderSizePixel=0
+tb.Active=true
+tb.Parent=menu
+local tbc=Instance.new("UICorner")tbc.CornerRadius=UDim.new(0,5)tbc.Parent=tb
+local title=Instance.new("TextLabel")
+title.Size=UDim2.new(1,-40,1,0)
+title.Position=UDim2.new(0,8,0,0)
+title.BackgroundTransparency=1
+title.Text="ASTRA LITE"
+title.TextColor3=C3(255,255,255)
+title.TextSize=13
+title.Font=Enum.Font.SourceSansBold
+title.TextXAlignment=Enum.TextXAlignment.Left
+title.Parent=tb
+local tBtn=Instance.new("TextButton")
+tBtn.Size=UDim2.new(0,24,0,22)
+tBtn.Position=UDim2.new(1,-28,0.5,-11)
+tBtn.BackgroundColor3=C3(75,75,95)
+tBtn.Text="-"
+tBtn.TextColor3=C3(255,255,255)
+tBtn.TextSize=14
+tBtn.Font=Enum.Font.SourceSansBold
+tBtn.AutoButtonColor=false
+tBtn.Parent=tb
+local tc=Instance.new("UICorner")tc.CornerRadius=UDim.new(0,4)tc.Parent=tBtn
+bL=Instance.new("TextLabel")
+bL.Size=UDim2.new(1,-16,0,14)
+bL.Position=UDim2.new(0,8,0,38)
+bL.BackgroundTransparency=1
+bL.Text="Bots: 0"
+bL.TextColor3=C3(180,220,180)
+bL.TextSize=11
+bL.Font=Enum.Font.SourceSans
+bL.TextXAlignment=Enum.TextXAlignment.Left
+bL.Parent=menu
+local function usl()
+if not bL then return end
+local t="Bots: "..tostring(bN)
+if c.oe or c.om or c.os or c.ost then t=t.." | Ore: "..tostring(oN)end
+bL.Text=t
+end
+local mn=false
+local tBar=Instance.new("Frame")
+tBar.Name=rn("B")
+tBar.Position=UDim2.new(0,8,0,56)
+tBar.Size=UDim2.new(1,-16,0,24)
+tBar.BackgroundTransparency=1
+tBar.Parent=menu
+local tl2=Instance.new("UIListLayout")
+tl2.FillDirection=Enum.FillDirection.Horizontal
+tl2.HorizontalAlignment=Enum.HorizontalAlignment.Center
+tl2.Padding=UDim.new(0,4)
+tl2.SortOrder=Enum.SortOrder.LayoutOrder
+tl2.Parent=tBar
+local function mkS()
+local s=Instance.new("ScrollingFrame")
+s.Position=UDim2.new(0,8,0,86)
+s.Size=UDim2.new(1,-16,1,-128)
+s.BackgroundTransparency=1
+s.BorderSizePixel=0
+s.ScrollBarThickness=6
+s.ScrollBarImageColor3=C3(130,130,160)
+s.CanvasSize=UDim2.new(0,0,0,0)
+s.AutomaticCanvasSize=Enum.AutomaticSize.Y
+s.ScrollingEnabled=true
+s.Active=true
+s.ClipsDescendants=true
+s.ElasticBehavior=Enum.ElasticBehavior.WhenScrollable
+s.Visible=false
+s.Parent=menu
+local l=Instance.new("UIListLayout")
+l.Padding=UDim.new(0,4)
+l.SortOrder=Enum.SortOrder.LayoutOrder
+l.Parent=s
+return s
+end
+local scESP=mkS()
+local scC=mkS()
+local scM=mkS()
+local scCr=mkS()
+local tBt={}
+local aT=1
+local function sT(i)
+aT=i
+scESP.Visible=(i==1)and not mn
+scC.Visible=(i==2)and not mn
+scM.Visible=(i==3)and not mn
+scCr.Visible=(i==4)and not mn
+for k,b in ipairs(tBt)do b.BackgroundColor3=(k==i)and C3(80,105,155)or C3(55,57,70)end
+end
+local function mT(t,i)
+local b=Instance.new("TextButton")
+b.Size=UDim2.new(0.24,0,1,0)
+b.BackgroundColor3=C3(55,57,70)
+b.Text=t
+b.TextColor3=C3(255,255,255)
+b.TextSize=13
+b.Font=Enum.Font.SourceSansBold
+b.AutoButtonColor=false
+b.LayoutOrder=i
+b.Parent=tBar
+local c2=Instance.new("UICorner")c2.CornerRadius=UDim.new(0,4)c2.Parent=b
+b.MouseButton1Click:Connect(function()if mn then return end sT(i)end)
+tBt[i]=b
+return b
+end
+mT("ESP",1)
+mT("Combat",2)
+mT("Misc",3)
+mT("Crate",4)
+mt(scESP,"ESP Players",true,function(v)
+c.ep=v
+if not v then ctT(ep)else for _,p in ipairs(P:GetPlayers())do if p~=LP then epb(p)end end end
+end)
+mt(scESP,"ESP Bots",false,function(v)
+c.eb=v
+if not v then ctT(be)else task.spawn(sb)end
+end)
+mt(scESP,"Show Dist",true,function(v)c.sd=v end)
+ms(scESP,"Box Size",20,200,c.bs,5,function(v)c.bs=v end)
+ms(scESP,"ESP Dist",100,2500,c.ed,100,function(v)c.ed=v end)
+mt(scESP,"Chams Players (Red)",false,function(v)c.cp=v rchA()end)
+mt(scESP,"Chams Bots (Purple)",false,function(v)c.cb=v rchA()end)
+mt(scESP,"Ore ESP",false,function(v)c.oe=v if not v then cob()else task.spawn(so)end end)
+mt(scESP,"Metal Ore ESP",false,function(v)c.om=v if not v then cob()else task.spawn(so)end end)
+mt(scESP,"Sulfur Ore ESP",false,function(v)c.os=v if not v then cob()else task.spawn(so)end end)
+mt(scESP,"Stone Ore ESP",false,function(v)c.ost=v if not v then cob()else task.spawn(so)end end)
+mt(scESP,"Crate ESP",false,function(v)c.ce=v if not v then ccb()else task.spawn(scr)end end)
+mt(scC,"Aimbot",true,function(v)c.ab=v if not v then lc=nil end ufv()end)
+mt(scC,"Aim Players",true,function(v)c.ap=v end)
+mt(scC,"Aim Bots",false,function(v)c.abt=v if v then task.spawn(sb)end end)
+mmt(scC,"Aim Part",c.pt,{"Head","Body"},function(v)c.pt=v end)
+ms(scC,"FOV",20,500,c.fov,10,function(v)c.fov=v ufv()end)
+ms(scC,"Dist",100,2500,c.md,100,function(v)c.md=v end)
+mt(scC,"Team Check",true,function(v)c.tc=v end)
+mt(scC,"Wall Check",true,function(v)c.wc=v end)
+mt(scC,"FOV Circle",true,function(v)c.fc=v ufv()end)
+local rBtn=Instance.new("TextButton")
+rBtn.Size=UDim2.new(1,0,0,28)
+rBtn.BackgroundColor3=C3(60,100,160)
+rBtn.Text="Rejoin Server"
+rBtn.TextColor3=C3(255,255,255)
+rBtn.TextSize=13
+rBtn.Font=Enum.Font.SourceSansBold
+rBtn.AutoButtonColor=false
+rBtn.Parent=scM
+local rjc=Instance.new("UICorner")rjc.CornerRadius=UDim.new(0,5)rjc.Parent=rBtn
+rBtn.MouseButton1Click:Connect(function()
+rBtn.Text="Rejoining..."
+local ok=pcall(function()TS:TeleportToPlaceInstance(game.PlaceId,game.JobId,LP)end)
+if not ok then local ok2=pcall(function()TS:Teleport(game.PlaceId,LP)end)if not ok2 then rBtn.Text="Rejoin Failed"task.wait(2)rBtn.Text="Rejoin Server"end end
+end)
+mt(scM,"Full Bright + No Fog",false,function(v)bc.e=v if v then ab()end end)
+mt(scM,"Speed Hack",false,function(v)
+spC.e=v
+if v then task.spawn(function()
+while spC.e do
+task.wait(0.15)
+local ch=LP.Character
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h and h.Health>0 then
+local tg=16*(1+(spC.v-8.0)*0.5)
+if h.WalkSpeed~=tg then pcall(function()h.WalkSpeed=tg end)end
+end
+end
+end)
+else local ch=LP.Character local h=ch and ch:FindFirstChildOfClass("Humanoid")if h then pcall(function()h.WalkSpeed=16 end)end end
+end)
+ms(scM,"Speed Value",8.0,8.5,8.0,0.1,function(v)spC.v=v end)
+mt(scM,"Jump Power Boost",false,function(v)
+jpC.e=v
+if v then task.spawn(function()
+while jpC.e do
+local ch=LP.Character
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h and h.Health>0 then pcall(function()if h.UseJumpPower==false then h.UseJumpPower=true end local tg=50+jpC.b if h.JumpPower~=tg then h.JumpPower=tg end end)end
+task.wait(1.0)
+end
+end)
+else local ch=LP.Character local h=ch and ch:FindFirstChildOfClass("Humanoid")if h then pcall(function()h.JumpPower=50 end)end end
+end)
+ms(scM,"Jump Boost (+)",5,20,15,5,function(v)jpC.b=v end)
+mt(scCr,"Crate ESP",false,function(v)c.ce=v if not v then ccb()else task.spawn(scr)end end)
+mt(scCr,"Crate Chams",false,function(v)c.cc=v if not v then for m,_ in pairs(ccD)do dcc(m)end else task.spawn(scr)end end)
+mmt(scCr,"Crate Skin",csC.m,{"OFF","Rainbow"},function(v)csC.m=v if v=="OFF"then rac()else task.spawn(scr)end end)
+sT(1)
+local uBtn=Instance.new("TextButton")
+uBtn.Size=UDim2.new(1,-16,0,26)
+uBtn.Position=UDim2.new(0,8,1,-32)
+uBtn.BackgroundColor3=C3(160,45,45)
+uBtn.Text="UNLOAD"
+uBtn.TextColor3=C3(255,255,255)
+uBtn.TextSize=13
+uBtn.Font=Enum.Font.SourceSansBold
+uBtn.AutoButtonColor=false
+uBtn.Parent=menu
+local uc2=Instance.new("UICorner")uc2.CornerRadius=UDim.new(0,5)uc2.Parent=uBtn
+local function sMin(v)
+mn=v
+tBtn.Text=v and"+"or"-"
+scESP.Visible=(not v)and(aT==1)
+scC.Visible=(not v)and(aT==2)
+scM.Visible=(not v)and(aT==3)
+scCr.Visible=(not v)and(aT==4)
+tBar.Visible=not v
+uBtn.Visible=not v
+bL.Visible=not v
+if v then menu.Size=UDim2.new(0,520,0,40)else menu.Size=UDim2.new(0,520,0,360)end
+end
+tBtn.MouseButton1Click:Connect(function()sMin(not mn)end)
+local dr,dS,stP
+tb.InputBegan:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+dr=true
+dS=i.Position
+stP=menu.Position
+i.Changed:Connect(function()if i.UserInputState==Enum.UserInputState.End then dr=false end end)
+end
+end)
+U.InputChanged:Connect(function(i)
+if dr and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then
+local dl=i.Position-dS
+menu.Position=UDim2.new(stP.X.Scale,stP.X.Offset+dl.X,stP.Y.Scale,stP.Y.Offset+dl.Y)
+end
+end)
+local RN=rn("R")
+local run=true
+local cA,cR,cC,cW
+local function ul()
+run=false
+bc.e=false
+spC.e=false
+jpC.e=false
+pcall(ubs)
+pcall(function()
+local ch=LP.Character
+local h=ch and ch:FindFirstChildOfClass("Humanoid")
+if h then h.WalkSpeed=16 h.JumpPower=50 end
+end)
+for ch,_ in pairs(chC.i)do dch(ch)end
+pcall(cob)
+pcall(ccb)
+pcall(rac)
+pcall(function()R:UnbindFromRenderStep(RN)end)
+pcall(function()R:UnbindFromRenderStep(FBN)end)
+if cA then cA:Disconnect()end
+if cR then cR:Disconnect()end
+if cC then cC:Disconnect()end
+if cW then cW:Disconnect()end
+ctT(ep)
+ctT(be)
+if g then pcall(function()g:Destroy()end)end
+end
+uBtn.MouseButton1Click:Connect(ul)
+for _,p in ipairs(P:GetPlayers())do if p~=LP then epb(p)end end
+cA=P.PlayerAdded:Connect(function(p)if p~=LP then epb(p)end end)
+cR=P.PlayerRemoving:Connect(function(p)db(ep,p)if p.Character then dch(p.Character)end end)
+cC=W:GetPropertyChangedSignal("CurrentCamera"):Connect(function()cam=W.CurrentCamera end)
+cW=W.DescendantAdded:Connect(function(o)
+if not run then return end
+if o:IsA("Model")or o:IsA("BasePart")then
+if c.eb or c.abt or c.cb then
+task.defer(function()
+if o:IsA("Model")and ibm(o)then
+if c.eb and not be[o]then ebb(o)end
+if c.cb then cuC(o,chC.bc)end
+local ex=false
+for _,b in ipairs(bC)do if b==o then ex=true break end end
+if not ex then table.insert(bC,o)end
+end
+end)
+end
+if(c.oe or c.om or c.os or c.ost)and o:IsA("Model")then
+task.defer(function()
+if iom(o)then
+local ex=false
+for _,x in ipairs(oC)do if x==o then ex=true break end end
+if not ex then table.insert(oC,o)end
+if not oD[o]then eob(o)end
+end
+end)
+end
+if(c.ce or c.cc or csC.m~="OFF")and o then
+task.defer(function()
+if icm(o)then
+if not cD[o]then ecb(o)end
+if c.cc then coc(o)end
+csC.t[o]=true
+if csC.m~="OFF"then acs(o,csC.m)end
+end
+end)
+end
+end
+end)
+task.spawn(sb)
+task.spawn(function()
+while run do
+if c.abt or c.eb then pcall(sb)else bC={}bN=0 ctT(be)if not c.cb then for ch,_ in pairs(chC.i)do if not P:GetPlayerFromCharacter(ch)then dch(ch)end end end end
+if c.oe or c.om or c.os or c.ost then pcall(so)else cob()end
+if c.ce or c.cc or csC.m~="OFF"then pcall(scr)else ccb()end
+task.wait(2.0)
+end
+end)
+local lT=tick()
+R:BindToRenderStep(RN,Enum.RenderPriority.Last.Value,function()
+if not run then return end
+local nw=tick()
+local dt=nw-lT
+lT=nw
+cam=W.CurrentCamera
+if not cam then return end
+pcall(ufv)
+pcall(ue)
+pcall(uch)
+pcall(uo)
+pcall(uc)
+pcall(ucp,dt)
+pcall(ucc)
+pcall(ua,dt)
+pcall(usl)
+end)
